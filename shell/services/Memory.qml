@@ -95,6 +95,10 @@ Singleton {
     onLevelChanged: {
         if (level === "ok") return;
         if (level === "critical") return;   // the timer rescues
+        // The live session has no swap, and loaded into RAM it holds the whole
+        // system image in memory, so a small machine always reads as low;
+        // a window over the installer would only be in the way.
+        if (Quickshell.env("USER") === "liveuser") return;
         if (Date.now() - lastWarning < 10 * 60 * 1000) return;
         lastWarning = Date.now();
         warning = true;
