@@ -29,6 +29,12 @@ FloatingWindow {
     // the disk already has an EFI partition (needed to install alongside).
     property var freeSpace: ({})
     property var hasEsp: ({})
+    // Disks that look like the Foxtail installer's own (the USB stick it was
+    // started from), and the one Foxtail is still running from (not yet
+    // loaded into memory), which can't be erased.
+    property var installerDisks: ({})
+    property string inUseDisk: ""
+    property bool confirmingDisk: false
     property string mode: "erase"          // "erase" | "alongside"
     property bool encrypt: false
 
@@ -74,7 +80,7 @@ FloatingWindow {
         switch (step) {
         case 0: return true;
         case 1: return locale !== "" && keymap !== "";
-        case 2: return disk !== "" && (mode === "erase" || (freeSpace[disk] ?? 0) >= 20e9);
+        case 2: return disk !== "" && disk !== inUseDisk && (mode === "erase" || (freeSpace[disk] ?? 0) >= 20e9);
         case 3: return /^[a-z_][a-z0-9_-]{0,31}$/.test(userName) && password.length >= 1 && password === password2
                        && /^[A-Za-z0-9-]{1,63}$/.test(hostName);
         case 4: return timezone !== "";
@@ -99,6 +105,7 @@ FloatingWindow {
                         .filter(d => d.type === "disk" && !d.ro && d.size > 16e9 && !d.name.startsWith("zram") && !d.name.startsWith("loop"));
                 } catch (e) { win.disks = []; }
                 spaceProbe.running = true;
+                bootProbe.running = true;
             }
         }
     }
@@ -122,6 +129,31 @@ FloatingWindow {
                 }
                 win.freeSpace = free;
                 win.hasEsp = esp;
+            }
+        }
+    }
+
+    // Which disk is the installer's own: the ISO's volume labels (FOXTAIL_<yyyymm>
+    // on the disk, ARCHISO_EFI for its boot partition) mark it, whether or not
+    // the system has since been copied into memory. A disk Foxtail is still
+    // mounted from is reported by findmnt.
+    Process {
+        id: bootProbe
+        command: ["sh", "-c", "for d in $(lsblk -dno NAME -e 7,11,251,252); do " +
+                  "if lsblk -no LABEL /dev/$d | grep -qE '^(FOXTAIL_[0-9]{6}|ARCHISO_EFI)$'; then echo \"installer $d\"; fi; done; " +
+                  "s=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null); " +
+                  "if [ -n \"$s\" ]; then p=$(lsblk -no PKNAME \"$s\" 2>/dev/null | head -1); echo \"inuse ${p:-${s#/dev/}}\"; fi"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const inst = {};
+                let used = "";
+                for (const l of text.trim().split("\n")) {
+                    const [k, d] = l.split(" ");
+                    if (k === "installer" && d) inst[d] = true;
+                    else if (k === "inuse" && d) used = d;
+                }
+                win.installerDisks = inst;
+                win.inUseDisk = used;
             }
         }
     }
@@ -282,8 +314,68 @@ FloatingWindow {
             onClicked: {
                 if (win.step === 6) { Quickshell.execDetached(["systemctl", "reboot"]); return; }
                 if (win.step === 5) { win.begin(); return; }
+                // Erasing the stick the installer came from: make sure that's meant.
+                if (win.step === 4 && win.mode === "erase" && win.installerDisks[win.disk] && !win.confirmingDisk) {
+                    win.confirmingDisk = true;
+                    return;
+                }
                 win.step++;
                 if (win.step === 5) win.begin();
+            }
+        }
+    }
+
+    // "Is this the right disk?" for the installer's own USB stick.
+    Rectangle {
+        anchors.fill: parent
+        visible: win.confirmingDisk
+        radius: Theme.windowRadius
+        color: Qt.rgba(0, 0, 0, 0.35)
+        MouseArea { anchors.fill: parent }   // modal: swallow clicks
+        Rectangle {
+            id: sheet
+            anchors.centerIn: parent
+            width: 380
+            height: sheetCol.implicitHeight + 40
+            radius: 14
+            color: Theme.dark ? "#2A2A2C" : "#F4F4F6"
+            border.color: Theme.glassOutline
+            Column {
+                id: sheetCol
+                x: 20; y: 20
+                width: parent.width - 40
+                spacing: 10
+                Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: I18n.tr("Is this the right disk?")
+                    font.pixelSize: Theme.px(15)
+                    font.weight: Font.Bold
+                }
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    color: Theme.textSecondary
+                    font.family: Theme.font
+                    font.pixelSize: Theme.px(12)
+                    text: {
+                        const d = win.disks.find(x => x.name === win.disk);
+                        return I18n.tr("This looks like the disk you started the installer from, “%1” (%2). Installing Foxtail will erase everything on it.")
+                              .arg(d?.model || win.disk).arg(win.human(d?.size ?? 0) + " · /dev/" + win.disk);
+                    }
+                }
+                Item { width: 1; height: 4 }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 10
+                    Btn { text: I18n.tr("Cancel"); onClicked: win.confirmingDisk = false }
+                    Btn {
+                        primary: true
+                        text: I18n.tr("Erase and Install")
+                        onClicked: { win.confirmingDisk = false; win.step++; win.begin(); }
+                    }
+                }
             }
         }
     }
@@ -355,6 +447,14 @@ FloatingWindow {
             Label {
                 visible: win.disks.length === 0
                 text: I18n.tr("No suitable disks found (at least 16 GB is required).")
+                color: "#FF453A"
+            }
+            Label {
+                visible: win.disk !== "" && win.disk === win.inUseDisk
+                width: parent.width
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
+                text: I18n.tr("Foxtail is running from this disk, so it can't be erased right now.")
                 color: "#FF453A"
             }
 

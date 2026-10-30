@@ -128,6 +128,10 @@
 - ✅ **Terminal, Foxtail's own:** the macOS layout (only the title, “user — zsh — 80×24”, in the title bar; tabs appear under it once there are two), 80×24 windows, macOS Terminal's profiles (Basic follows Light/Dark, Pro, Homebrew, Ocean, Man Page, …) in View ▸ Profile, ⌘K to clear, and a warning before closing a window that's still running something. Replaces Ptyxis; a Ptyxis Dock icon moves over
 - ✅ The Dock starts out like a Mac's: Files, Firefox, Mail, Maps, Photos, Calendar, Reminders, Notes, Music, App Store, Terminal, System Settings
 
+## v2.2: Install onto the USB stick
+- ✅ **Foxtail can be installed onto the stick it started from.** On a computer with enough free memory the live session copies itself into RAM at boot (archiso's `copytoram`) and releases the stick; the installer now finds its files there too (before, it looked for them on the stick and would have stopped with “live image not found”). A new *Foxtail (live, loaded into RAM)* boot entry (UEFI and BIOS) does the same on request
+- ✅ Choosing the installer's own stick as the destination asks *“Is this the right disk?”* before erasing it; a disk Foxtail is still running from (not in RAM) is refused up front
+
 ## Daily driver (next)
 - [ ] Runs well on at least 5 real machines (Intel, AMD, NVIDIA, an older laptop), with every 🟡 above confirmed on real hardware
 - [ ] Fixed, reliable update cadence

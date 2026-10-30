@@ -39,9 +39,25 @@ FT_ENCRYPT="${FT_ENCRYPT:-0}"
 IFS= read -r FT_PASS || true
 [ -n "$FT_PASS" ] || fail "empty password"
 
+# Where the live system's files are. When the live session runs from the
+# installer disk (a USB stick), they are on it, mounted at BOOTMNT. When it
+# has been loaded into memory (archiso's copytoram: automatic on a computer
+# with enough free RAM, or the "loaded into RAM" boot entry), the disk is
+# released after boot and the image sits in RAM instead - and the disk can
+# be erased, which is how Foxtail gets installed onto its own USB stick.
 BOOTMNT=/run/archiso/bootmnt
-SFS=$(find "$BOOTMNT/arch" -name airootfs.sfs | head -1)
+RAMDIR=/run/archiso/copytoram
+SFS=$(find "$BOOTMNT/arch" -name airootfs.sfs 2>/dev/null | head -1 || true)
+[ -f "$SFS" ] || SFS=$(find "$RAMDIR" -maxdepth 1 -name airootfs.sfs 2>/dev/null | head -1 || true)
 [ -f "$SFS" ] || fail "live image not found (are you running the Foxtail live ISO?)"
+# Still running from the disk that was asked to be erased: refuse before
+# touching it (the running system would be pulled out from under itself).
+if mountpoint -q "$BOOTMNT"; then
+    src=$(findmnt -no SOURCE "$BOOTMNT" || true)
+    srcdisk=$(lsblk -no PKNAME "$src" 2>/dev/null | head -1 || true)
+    [ -n "$srcdisk" ] || srcdisk=${src#/dev/}
+    [ "/dev/$srcdisk" != "$FT_DISK" ] || fail "Foxtail is running from $FT_DISK, so it can't be erased right now."
+fi
 TARGET=/mnt/foxtail
 
 # Partition names: /dev/sda1 vs /dev/nvme0n1p1
@@ -115,7 +131,13 @@ done
 progress 81 "Installing kernel…"
 mkdir -p "$TARGET/boot"
 if [ ! -f "$TARGET/boot/vmlinuz-linux" ]; then
-    cp "$BOOTMNT/arch/boot/x86_64/vmlinuz-linux" "$TARGET/boot/"
+    # From the disk when it is there; otherwise the kernel package's own copy
+    # inside the image (the live session is running that very kernel).
+    if [ -f "$BOOTMNT/arch/boot/x86_64/vmlinuz-linux" ]; then
+        cp "$BOOTMNT/arch/boot/x86_64/vmlinuz-linux" "$TARGET/boot/"
+    else
+        cp "$TARGET/usr/lib/modules/$(uname -r)/vmlinuz" "$TARGET/boot/vmlinuz-linux"
+    fi
 fi
 for ucode in intel-ucode.img amd-ucode.img; do
     [ -f "$BOOTMNT/boot/$ucode" ] && cp "$BOOTMNT/boot/$ucode" "$TARGET/boot/" || true

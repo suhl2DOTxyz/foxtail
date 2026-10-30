@@ -75,6 +75,21 @@ sed -i "s|@LOCALREPO@|$BUILD/foxtail-repo|; s|@MIRRORLIST@|$PROFILE/mirrorlist|;
 
 # BIOS boot menu branding.
 sed -i 's/Arch Linux install medium/Foxtail live/g; s/Arch Linux/Foxtail/g' "$PROFILE"/syslinux/*.cfg
+# BIOS: the same "loaded into RAM" entry as the UEFI menu has (copytoram=y
+# copies the system into memory and releases the USB stick, so Foxtail can
+# be installed onto the stick it started from).
+cat >> "$PROFILE/syslinux/archiso_sys-linux.cfg" <<'EOT'
+
+LABEL archram
+TEXT HELP
+Boot the Foxtail live on BIOS, loaded into RAM.
+The system is copied into memory first, so the USB stick can be removed or installed onto.
+ENDTEXT
+MENU LABEL Foxtail live (%ARCH%, BIOS, loaded into ^RAM)
+LINUX /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux
+INITRD /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux.img
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% copytoram=y %KERNEL_PARAMS%
+EOT
 magick -size 640x480 xc:black \( "$ROOT/branding/foxtail-logo.png" -resize 180x180 \) \
     -gravity center -geometry +0-60 -composite "$PROFILE/syslinux/splash.png"
 

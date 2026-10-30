@@ -529,5 +529,9 @@
  "Image Capture": "Transfert d’images",
  "Screen Sharing": "Partage d’écran",
  "Clear to Start": "Effacer jusqu’au début",
- "Profile": "Profil"
+ "Profile": "Profil",
+ "Is this the right disk?": "Est-ce le bon disque ?",
+ "This looks like the disk you started the installer from, “%1” (%2). Installing Foxtail will erase everything on it.": "Il semble s’agir du disque à partir duquel vous avez lancé l’installation : « %1 » (%2). L’installation de Foxtail effacera tout son contenu.",
+ "Erase and Install": "Effacer et installer",
+ "Foxtail is running from this disk, so it can't be erased right now.": "Foxtail fonctionne depuis ce disque : il ne peut pas être effacé pour le moment."
 }
