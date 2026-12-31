@@ -69,8 +69,9 @@ package() {
     rm -f "$d/usr/share/foxtail/shell/icons/gen_icons.py"
     install -Dm644 hypr/foxtail.lua "$d/usr/share/foxtail/hypr/foxtail.lua"
 
-    # Commands
-    install -Dm755 -t "$d/usr/bin" bin/*
+    # Commands. Regular files only - lint/tooling can leave a __pycache__
+    # directory in bin/, and `install bin/*` would fail on that directory.
+    find bin -maxdepth 1 -type f -exec install -Dm755 -t "$d/usr/bin" {} +
 
     # System integration (session, configs, Firefox defaults, pacman hook)
     cp -a system/. "$d/"
