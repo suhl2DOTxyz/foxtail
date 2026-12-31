@@ -200,6 +200,7 @@ sudo ./scripts/build-iso.sh       # -> out/foxtail-<version>-<date>-x86_64.iso
 | `pkg/` | The `foxtail-desktop` and `foxtail-keyring` packages |
 | `archiso/` | ISO profile overlay on top of archiso's `releng` |
 | `scripts/` | Build the ISO and repo, publish releases |
+| `tests/` | Boot test in QEMU, performance budget, the glass lab (`glass-lab/`) |
 
 </details>
 

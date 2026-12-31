@@ -31,7 +31,7 @@ Item {
     // How far, at most, the rim reaches inward for what it shows (px).
     // Lensing is what defines Liquid Glass (it bends light where older
     // materials scattered it), and bigger glass lenses more.
-    property real refraction: Math.min(24, bezel * 0.95)
+    property real refraction: Math.min(24, bezel * 0.95) * Settings.glassRefraction
     property real dispersion: 0.5
     // How clear the lens is right at the lip (it frosts toward the middle).
     // More tint (the Appearance slider) makes it frostier.
@@ -44,6 +44,23 @@ Item {
     property real rimLight: Theme.dark ? 0.9 : 1.15
     // Raise the tint where the content behind would make text hard to read.
     property real adapt: 1.0
+
+    // ---- physical material parameters ----
+    // Index of refraction of the glass: 1.5 is window glass, higher bends more.
+    property real ior: Settings.glassIor
+    // How strongly the angle-dependent reflectance (Fresnel) lights the rim.
+    property real fresnel: 1.0
+    // 0 = mirror-smooth (tight highlight), 1 = fully frosted (broad, soft).
+    property real roughness: Settings.glassRoughness
+    // Strength of the GGX specular highlight from the key light.
+    property real specular: 1.0
+    // Beer-Lambert optical density: how much colour the glass absorbs along
+    // the path through its bevel (deeper edge colour).
+    property real absorption: Settings.glassAbsorption
+    // Light gathered through the bottom edge of the glass.
+    property real caustic: 0.5
+    // 0 = circular corners, 1 = Apple-style continuous corners.
+    property real cornerSoftness: 1.0
 
     // Apple's glass "materializes" - its lensing and light ramp in - instead
     // of simply fading. Popovers are created when they open, so this runs on
@@ -158,6 +175,13 @@ Item {
         property real materialize: root.materialize
         property real clarity: root.clarity
         property vector3d press: Qt.vector3d(root.pressPoint.x, root.pressPoint.y, root.glow)
+        property real ior: root.ior
+        property real fresnel: root.fresnel
+        property real roughness: root.roughness
+        property real specular: root.specular
+        property real absorption: root.absorption
+        property real caustic: root.caustic
+        property real cornerSoftness: root.cornerSoftness
     }
 
     // Until the backdrop is ready: a plain frosted fill.

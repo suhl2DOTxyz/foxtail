@@ -15,6 +15,11 @@ Singleton {
     // tinted. Accounts from before the slider keep their Clear/Tinted choice.
     property alias glassTint: adapter.glassTint
     readonly property real glassTintLevel: adapter.glassTint >= 0 ? adapter.glassTint : (adapter.glassTinted ? 1 : 0.25)
+    // The rest of the material, from System Settings ▸ Appearance (Glass).
+    property alias glassRefraction: adapter.glassRefraction
+    property alias glassRoughness: adapter.glassRoughness
+    property alias glassIor: adapter.glassIor
+    property alias glassAbsorption: adapter.glassAbsorption
     property alias darkMode: adapter.darkMode
     property alias appearanceAuto: adapter.appearanceAuto
     property alias accent: adapter.accent
@@ -110,6 +115,11 @@ Singleton {
             property bool liquidGlass: true
             property bool glassTinted: false   // Liquid Glass "Tinted" (macOS 26.1); superseded by glassTint
             property real glassTint: -1        // 0..1 transparency slider (macOS 27); -1 = not set yet
+            // Material tuning (System Settings ▸ Appearance ▸ Glass).
+            property real glassRefraction: 1.0   // × the default lens depth
+            property real glassRoughness: 0.12   // 0 = mirror-smooth, 1 = frosted
+            property real glassIor: 1.5         // index of refraction
+            property real glassAbsorption: 0.18 // colour gathered at the edge
             property bool darkMode: false
             property bool appearanceAuto: false   // Light by day, Dark from 7 PM to 7 AM
             property string accent: "#FF7A1A"
@@ -131,7 +141,7 @@ Singleton {
                 "org.foxtail.Terminal",
                 "foxtail-settings"
             ]
-            property real dockIconSize: 54
+            property real dockIconSize: 48
             property bool dockMagnification: false   // off by default, as on macOS
             property real dockMagnifySize: 1.75
             property bool dockAutoHide: false

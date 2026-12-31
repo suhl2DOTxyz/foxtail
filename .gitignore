@@ -1,3 +1,6 @@
 build/
 out/
 __pycache__/
+
+# Local MCP/tooling artifact (a Windows-style log path created in the repo root).
+/C:\\FastMCP\\boot.log

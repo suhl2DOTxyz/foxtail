@@ -1,8 +1,7 @@
 import QtQuick
-import QtQuick.Effects
 
 // Foxtail login window, styled like the macOS login screen: big clock over
-// a blurred wallpaper, avatar + name + password pill, power buttons below.
+// the wallpaper, avatar + name + password pill, power buttons in the corner.
 Rectangle {
     id: root
     width: 1920
@@ -30,15 +29,11 @@ Rectangle {
         anchors.fill: parent
         source: config.background
         fillMode: Image.PreserveAspectCrop
-        visible: false
     }
-    MultiEffect {
+    // As on macOS, the login screen shows the wallpaper itself, dimmed.
+    Rectangle {
         anchors.fill: parent
-        source: wall
-        blurEnabled: true
-        blur: 1.0
-        blurMax: 64
-        brightness: -0.05
+        color: Qt.rgba(0, 0, 0, 0.22)
     }
 
     // ---- clock ----
@@ -48,18 +43,20 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDate(clock.now, "dddd, MMMM d")
-            color: Qt.rgba(1, 1, 1, 0.9)
+            color: Qt.rgba(1, 1, 1, 0.85)
             font.family: root.font
-            font.pixelSize: 24
-            font.weight: Font.DemiBold
+            font.pixelSize: 17
+            font.weight: Font.Medium
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(clock.now, "h:mm")
-            color: Qt.rgba(1, 1, 1, 0.92)
+            color: Qt.rgba(1, 1, 1, 0.95)
             font.family: root.font
-            font.pixelSize: 112
+            font.pixelSize: 116
+            // macOS draws the login clock huge and heavy, tightly tracked.
             font.weight: Font.Bold
+            font.letterSpacing: -2
         }
     }
     Timer {
@@ -96,7 +93,7 @@ Rectangle {
             Rectangle {
                 id: avatarBg
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: u.ListView.isCurrentItem ? 76 : 60
+                width: u.ListView.isCurrentItem ? 72 : 56
                 height: width
                 radius: width / 2
                 color: Qt.rgba(1, 1, 1, 0.22)
@@ -145,9 +142,9 @@ Rectangle {
         Rectangle {
             id: field
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 210
-            height: 32
-            radius: 16
+            width: 224
+            height: 30
+            radius: 15
             color: Qt.rgba(1, 1, 1, 0.22)
             border.color: Qt.rgba(1, 1, 1, 0.3)
 
@@ -162,14 +159,14 @@ Rectangle {
             TextInput {
                 id: password
                 anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 34
+                anchors.leftMargin: 13
+                anchors.rightMargin: 30
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
                 passwordCharacter: "●"
                 color: "white"
                 font.family: root.font
-                font.pixelSize: 13
+                font.pixelSize: 12
                 focus: true
                 onAccepted: sddm.login(root.userName, text, root.sessionIndex)
                 Text {
@@ -178,7 +175,7 @@ Rectangle {
                     text: "Enter Password"
                     color: Qt.rgba(1, 1, 1, 0.6)
                     font.family: root.font
-                    font.pixelSize: 13
+                    font.pixelSize: 12
                 }
             }
 
@@ -187,7 +184,7 @@ Rectangle {
                 anchors.rightMargin: 5
                 anchors.verticalCenter: parent.verticalCenter
                 visible: password.text.length > 0
-                width: 22; height: 22; radius: 11
+                width: 20; height: 20; radius: 10
                 color: Qt.rgba(1, 1, 1, 0.85)
                 Text {
                     anchors.centerIn: parent
@@ -202,6 +199,9 @@ Rectangle {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
+            // macOS shows nothing here; only expose the session picker when
+            // there is actually more than one session to choose from.
+            visible: sessionList.count > 1
             text: root.status || ("Session: " + (sessionList.currentText || "Foxtail") + "  ▾")
             color: root.status ? "#FFB4A8" : Qt.rgba(1, 1, 1, 0.6)
             font.family: root.font
@@ -227,11 +227,14 @@ Rectangle {
     }
 
     // ---- power buttons ----
+    // As in the macOS login window, they sit as small round menu-bar buttons in
+    // the top-right corner rather than under the login field.
     Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 36
-        spacing: 48
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.rightMargin: 24
+        anchors.topMargin: 18
+        spacing: 14
 
         Repeater {
             model: [
@@ -239,29 +242,18 @@ Rectangle {
                 { label: "Restart", glyph: "↻", act: function() { sddm.reboot(); }, ok: sddm.canReboot },
                 { label: "Shut Down", glyph: "⏻", act: function() { sddm.powerOff(); }, ok: sddm.canPowerOff }
             ]
-            Column {
+            Rectangle {
                 required property var modelData
                 visible: modelData.ok
-                spacing: 6
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 40; height: 40; radius: 20
-                    color: pm.containsMouse ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(1, 1, 1, 0.2)
-                    Text {
-                        anchors.centerIn: parent
-                        text: modelData.glyph
-                        color: "white"
-                        font.pixelSize: 18
-                    }
-                    MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.act() }
-                }
+                width: 30; height: 30; radius: 15
+                color: pm.containsMouse ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(1, 1, 1, 0.16)
                 Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: modelData.label
-                    color: Qt.rgba(1, 1, 1, 0.8)
-                    font.family: root.font
-                    font.pixelSize: 11
+                    anchors.centerIn: parent
+                    text: modelData.glyph
+                    color: "white"
+                    font.pixelSize: 14
                 }
+                MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.act() }
             }
         }
     }

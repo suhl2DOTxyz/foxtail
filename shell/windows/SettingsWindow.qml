@@ -694,6 +694,60 @@ FloatingWindow {
                     }
                 }
                 SettingRow {
+                    label: I18n.tr("Refraction")
+                    sub: I18n.tr("How far the glass bends what's behind it at its edge.")
+                    opacity: Settings.liquidGlass ? 1 : 0.4
+                    Row {
+                        spacing: 10
+                        Label { text: I18n.tr("Subtle"); font.pixelSize: Theme.px(11); color: Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
+                        PlainSlider {
+                            width: 150
+                            anchors.verticalCenter: parent.verticalCenter
+                            enabled: Settings.liquidGlass
+                            from: 0.2; to: 1.8
+                            value: Settings.glassRefraction
+                            onMoved: v => Settings.glassRefraction = Math.round(v * 20) / 20
+                        }
+                        Label { text: I18n.tr("Strong"); font.pixelSize: Theme.px(11); color: Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
+                    }
+                }
+                SettingRow {
+                    label: I18n.tr("Frost")
+                    sub: I18n.tr("Softens what shows through the glass. Clear glass stays sharp; frosted glass hides detail.")
+                    opacity: Settings.liquidGlass ? 1 : 0.4
+                    PlainSlider {
+                        width: 150
+                        enabled: Settings.liquidGlass
+                        from: 0; to: 0.6
+                        value: Settings.glassRoughness
+                        onMoved: v => Settings.glassRoughness = Math.round(v * 100) / 100
+                    }
+                }
+                SettingRow {
+                    label: I18n.tr("Index of refraction")
+                    sub: I18n.tr("How strongly the glass bends light, like the difference between water and dense glass.")
+                    opacity: Settings.liquidGlass ? 1 : 0.4
+                    PlainSlider {
+                        width: 150
+                        enabled: Settings.liquidGlass
+                        from: 1.1; to: 2.0
+                        value: Settings.glassIor
+                        onMoved: v => Settings.glassIor = Math.round(v * 20) / 20
+                    }
+                }
+                SettingRow {
+                    label: I18n.tr("Edge depth")
+                    sub: I18n.tr("How much colour the glass gathers along its thick edge.")
+                    opacity: Settings.liquidGlass ? 1 : 0.4
+                    PlainSlider {
+                        width: 150
+                        enabled: Settings.liquidGlass
+                        from: 0; to: 0.6
+                        value: Settings.glassAbsorption
+                        onMoved: v => Settings.glassAbsorption = Math.round(v * 100) / 100
+                    }
+                }
+                SettingRow {
                     label: I18n.tr("Refract windows behind glass")
                     sub: I18n.tr("Menus and Control Center bend what's actually behind them, not just the wallpaper.")
                     Switch {

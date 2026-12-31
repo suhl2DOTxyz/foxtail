@@ -12,6 +12,6 @@
 
 **Why does it ask for the disk password before the logo?** With encryption on, the boot loader unlocks the disk before Foxtail starts.
 
-**Is it stable?** Not yet: Foxtail is in beta until **2.0**. See the [roadmap](../ROADMAP.md).
+**Is it stable?** It's a public beta aiming at a daily driver: see the [roadmap](../ROADMAP.md) for what's done, what's next and the known limitations.
 
 **How can I help?** Use it and report what breaks, or file a [hardware report](https://github.com/suhl2DOTxyz/foxtail/issues/new?template=hardware_report.yml) for your computer. Code contributions: see [CONTRIBUTING](../CONTRIBUTING.md).

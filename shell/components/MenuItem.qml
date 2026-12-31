@@ -30,7 +30,7 @@ Item {
     Accessible.focusable: !separator && !header && available
     Accessible.onPressAction: if (available && !separator && !header) triggered()
 
-    implicitHeight: separator ? 11 : (header ? 24 : 24)
+    implicitHeight: separator ? 10 : 22
     implicitWidth: separator ? 0 : row.implicitWidth + 24
 
     Rectangle {

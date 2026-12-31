@@ -273,11 +273,30 @@ hl.window_rule({ name = "pip", match = { title = "^(Picture-in-Picture)$" }, flo
 local CMD = "SUPER"
 local ipc = function(fn) return hl.dsp.exec_cmd("foxtail-ipc " .. fn) end
 
-local TERMINALS = {
-    ["org.foxtail.Terminal"] = true, ["org.gnome.Ptyxis"] = true, ["org.gnome.Console"] = true, ["kitty"] = true,
-    ["com.mitchellh.ghostty"] = true, ["Alacritty"] = true, ["foot"] = true,
-    ["org.wezfurlong.wezterm"] = true, ["org.kde.konsole"] = true,
-}
+local TERMINALS = {}
+local TERMINAL_KEYS = {}
+-- shell/data/terminals.conf: one list for the shell (Hypr.qml) and this config.
+-- A working copy of the shell wins over the installed one, as for the shell.
+local function read_all(path)
+    local ok, f = pcall(io.open, path, "r")
+    if not ok or not f then return nil end
+    local s = f:read("a")
+    f:close()
+    return s
+end
+do
+    local conf = read_all(HOME .. "/.config/foxtail/shell/data/terminals.conf")
+        or read_all("/usr/share/foxtail/shell/data/terminals.conf") or ""
+    for line in conf:gmatch("[^\n]+") do
+        local kind, rest = line:match("^(%a+)\t(.+)$")
+        if kind == "class" then
+            TERMINALS[rest] = true
+        elseif kind == "key" then
+            local bind, mods, key = rest:match("^([^\t]+)\t([^\t]+)\t(.+)$")
+            if bind then TERMINAL_KEYS[bind] = { mods, key } end
+        end
+    end
+end
 
 local function in_terminal()
     local w = hl.get_active_window()
@@ -288,13 +307,6 @@ end
 local function send(mods, key)
     return function() hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = key })) end
 end
-
-local TERMINAL_KEYS = {
-    C = { "CTRL", "Insert" }, X = { "CTRL", "Insert" }, V = { "SHIFT", "Insert" },
-    A = { "CTRL SHIFT", "A" }, F = { "CTRL SHIFT", "F" }, N = { "CTRL SHIFT", "N" },
-    T = { "CTRL SHIFT", "T" }, W = { "CTRL SHIFT", "W" }, K = { "CTRL SHIFT", "K" },
-    plus = { "CTRL", "plus" }, equal = { "CTRL", "plus" }, minus = { "CTRL", "minus" }, ["0"] = { "CTRL", "0" },
-}
 
 -- ⌘(+⇧)+key  ->  Ctrl(+Shift)+key in the focused app.
 -- Files behaves like Finder: a few ⌘ shortcuts mean something else there.
@@ -394,7 +406,7 @@ local function app_shortcut(key, shift)
             if f then f(); return end
         end
         if in_terminal() then
-            local t = not shift and TERMINAL_KEYS[key]
+            local t = not shift and TERMINAL_KEYS[key:lower()]
             if t then hl.dispatch(hl.dsp.send_shortcut({ mods = t[1], key = t[2] })) end
             return
         end
@@ -636,7 +648,7 @@ hl.bind("CTRL + " .. CMD .. " + space", ipc("emoji"), { desc = "Emoji & Symbols"
 if foxtail_layout_shortcut ~= false and (foxtail_layouts or ""):find(",") then
     hl.bind("CTRL + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), { desc = "Next input source" })
 end
-hl.bind(CMD .. " + ALT + return", hl.dsp.exec_cmd("ptyxis --new-window"), { desc = "Terminal" })
+hl.bind(CMD .. " + ALT + return", hl.dsp.exec_cmd("foxtail-terminal"), { desc = "Terminal" })
 
 -- Screenshots go to the Desktop (Options in ⇧⌘5); add ⌃ to copy to the clipboard instead.
 hl.bind(CMD .. " + SHIFT + 3", ipc("screenshot screen"), { desc = "Screenshot" })

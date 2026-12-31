@@ -410,12 +410,25 @@ class App(Adw.Application):
         self.profile_action = a
         Adw.StyleManager.get_default().connect("notify::dark", lambda *_: self.restyle())
         self.provider = Gtk.CssProvider()
-        self.provider.load_from_string("vte-terminal { padding: 2px 4px; }")
+        self.make_css()
 
     def do_startup(self):
         Adw.Application.do_startup(self)
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), self.provider,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER)
+
+    def make_css(self):
+        # The Foxtail GTK theme is loaded at the user priority, so the
+        # terminal's own tweaks are too (they only match terminal widgets).
+        self.provider.load_from_string(
+            "vte-terminal { padding: 4px 8px; }"
+            # macOS Terminal: a compact title bar and soft, rounded tabs.
+            "window headerbar { min-height: 38px; padding: 0 8px; }"
+            "window tabbar tab { border-radius: 7px; min-height: 26px; }"
+            "window tabbar tab:selected { background-color: alpha(currentColor, 0.10); }"
+            # The tab strip takes the window's own colour, not the toolbar's.
+            "window tabbar { background: none; box-shadow: none; }"
+        )
 
     def do_command_line(self, cmdline):
         args = cmdline.get_arguments()[1:]

@@ -74,7 +74,7 @@ Singleton {
     readonly property int fontSize: px(13)
     readonly property int fontSizeSmall: px(11)
 
-    readonly property int menuBarHeight: 28
+    readonly property int menuBarHeight: 24
     readonly property int radiusSmall: 6
     readonly property int radius: 12
     readonly property int radiusLarge: liquid ? 26 : 18

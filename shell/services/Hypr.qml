@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 
@@ -91,10 +92,28 @@ Singleton {
 
     // Send a key chord to the focused app (used by the global menu bar items).
     // Terminals take Ctrl+Shift for copy/paste/tabs; plain Ctrl+C would
-    // interrupt the running program. Mirrors TERMINALS in hypr/foxtail.lua.
-    readonly property var terminals: ["org.foxtail.Terminal", "org.gnome.Ptyxis", "org.gnome.Console", "kitty",
-                                      "com.mitchellh.ghostty", "Alacritty", "foot",
-                                      "org.wezfurlong.wezterm", "org.kde.konsole"]
+    // interrupt the running program. The app list and the key mapping come
+    // from shell/data/terminals.conf, the same file hypr/foxtail.lua reads.
+    property var terminals: []
+    property var terminalKeys: ({})
+    FileView {
+        path: Qt.resolvedUrl("../data/terminals.conf").toString().replace("file://", "")
+        blockLoading: true
+        printErrors: false
+        onLoaded: root.parseTerminals(text())
+    }
+    function parseTerminals(text) {
+        const classes = [];
+        const keys = {};
+        for (const line of text.split("\n")) {
+            const f = line.split("\t");
+            if (f[0] === "class" && f[1]) classes.push(f[1]);
+            else if (f[0] === "key" && f[1] && f[2] && f[3])
+                keys[f[1]] = [f[2].toLowerCase().split(" "), f[3]];
+        }
+        terminals = classes;
+        terminalKeys = keys;
+    }
 
     // ⌘Q: close every window of the focused app, like macOS's Quit.
     function quitActiveApp() {
@@ -106,12 +125,6 @@ Singleton {
     }
 
     // Same terminal mapping as TERMINAL_KEYS in hypr/foxtail.lua.
-    readonly property var terminalKeys: ({
-        c: [["ctrl"], "Insert"], x: [["ctrl"], "Insert"], v: [["shift"], "Insert"],
-        a: [["ctrl", "shift"], "a"], f: [["ctrl", "shift"], "f"], n: [["ctrl", "shift"], "n"],
-        t: [["ctrl", "shift"], "t"], w: [["ctrl", "shift"], "w"], k: [["ctrl", "shift"], "k"],
-        plus: [["ctrl"], "plus"], minus: [["ctrl"], "minus"], "0": [["ctrl"], "0"]
-    })
 
     function sendKeys(mods, key) {
         if (terminals.indexOf(activeClass) >= 0) {

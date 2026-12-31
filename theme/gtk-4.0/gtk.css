@@ -449,3 +449,121 @@ tabbar tab:selected { background-color: var(--fx-glass); box-shadow: 0 0 0 0.5px
 
 /* Finder's sidebar has no title: Files shows its name in the menu bar. */
 .nautilus-window .sidebar-pane headerbar .title { opacity: 0; }
+
+/* --------------------------------------------------------------- scrollbars */
+/* macOS draws scrollbars as thin rounded overlays with no trough; they only
+ * show while scrolling or hovering. */
+scrollbar {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+scrollbar > range > trough {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+scrollbar > range > trough > slider {
+    min-width: 5px;
+    min-height: 5px;
+    margin: 2px 1px;
+    border: 3px solid transparent;
+    border-radius: 8px;
+    background-clip: padding-box;
+    background-color: alpha(currentColor, 0.35);
+    box-shadow: none;
+}
+scrollbar.horizontal > range > trough > slider { margin: 1px 2px; }
+scrollbar > range > trough > slider:hover { background-color: alpha(currentColor, 0.55); }
+scrollbar > range > trough > slider:active { background-color: alpha(currentColor, 0.72); }
+/* The overlay indicator fades in, as on a Mac. */
+scrollbar.overlay-indicator:not(.hovering) > range > trough > slider {
+    min-width: 4px;
+    min-height: 4px;
+    background-color: alpha(currentColor, 0.30);
+}
+
+/* ------------------------------------------------------------ progress bars */
+/* A thin rounded track with an accent fill, as macOS draws them. */
+progressbar > trough {
+    min-height: 4px;
+    border-radius: 9999px;
+    background-color: var(--fx-track);
+}
+progressbar > trough > progress {
+    min-height: 4px;
+    border-radius: 9999px;
+    background-color: var(--accent-bg-color);
+}
+progressbar.osd > trough > progress { background-color: #FFFFFF; }
+progressbar > trough > progress > text { opacity: 0; }
+
+/* --------------------------------------------------------------- level bars */
+levelbar > trough {
+    padding: 0 1px;
+    border-radius: 9999px;
+    background-color: var(--fx-track);
+}
+levelbar > trough > block.filled {
+    min-height: 4px;
+    border-radius: 9999px;
+    background-color: var(--accent-bg-color);
+}
+levelbar > trough > block.empty { background-color: transparent; }
+levelbar.discrete > trough > block { border-radius: 2px; }
+
+/* ---------------------------------------------------------------- calendars */
+/* macOS: no chrome, flat header, the selected day in an accent circle. */
+calendar { border: none; background: none; }
+calendar > header > button {
+    min-height: 28px;
+    min-width: 28px;
+    padding: 0;
+    border-radius: 9999px;
+    background: none;
+    box-shadow: none;
+}
+calendar > header > button > label { font-weight: 700; }
+calendar > grid {
+    margin: 6px;
+    border-spacing: 1px;
+}
+calendar > grid > label.day-name {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.5;
+}
+calendar > grid > label.day-number {
+    padding: 3px;
+    border-radius: 9999px;
+}
+calendar > grid > label.day-number:selected {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+}
+calendar > grid > label.day-number.today { box-shadow: inset 0 0 0 1px var(--accent-color); }
+calendar > grid > label.day-number.other-month { opacity: 0.35; }
+calendar > grid > label.week-number { opacity: 0.4; }
+
+/* ------------------------------------------------------------------ popovers */
+/* The arrow matches the popover's own material. */
+popover > arrow { background-color: var(--popover-bg-color); }
+
+/* --------------------------------------------------------------- split panes */
+paned > separator {
+    min-width: 1px;
+    min-height: 1px;
+    background-color: var(--border-color);
+}
+
+/* ------------------------------------------------------------------ expanders */
+expander-widget > box > title { min-height: 30px; }
+expander-widget > box > title > expander { min-width: 14px; min-height: 14px; }
+expander-widget > box > title:hover { background-color: var(--fx-row-alt); border-radius: 6px; }
+
+/* --------------------------------------------------------------- action bars */
+actionbar > revealer > box {
+    padding: 6px;
+    background-color: var(--window-bg-color);
+    box-shadow: 0 -1px var(--headerbar-shade-color);
+}
